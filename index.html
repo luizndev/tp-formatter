@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de TP - Clique para Copiar</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: #1e1e1e;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h2 { color: #4caf50; margin-top: 0; text-align: center; }
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #252525;
+            color: #a0a0a0;
+            border: 1px solid #333;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            resize: none;
+            box-sizing: border-box;
+            outline: none;
+        }
+        textarea:focus { border-color: #4caf50; color: #fff; }
+        button#btnGerar {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        button#btnGerar:hover { background-color: #45a049; }
+        
+        .tp-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .tp-item {
+            position: relative;
+            background: #252525;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: monospace;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            user-select: none;
+        }
+        .tp-item:hover {
+            background: #333;
+            border-color: #4caf50;
+        }
+        .tp-item:active {
+            transform: scale(0.98);
+            background: #4caf50;
+            color: white;
+        }
+        .tp-item::after {
+            content: "Clique para copiar";
+            position: absolute;
+            right: 10px;
+            font-size: 10px;
+            color: #666;
+            top: 35%;
+        }
+        .copied {
+            border-color: #4caf50 !important;
+            background: #1b4d2e !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Gerador de TP (2026)</h2>
+        <textarea id="jsonInput" placeholder="Cole o JSON com as coordenadas aqui..."></textarea>
+        <button id="btnGerar" onclick="gerarInputs()">Gerar Lista de Comandos</button>
+
+        <div id="tpList" class="tp-list">
+            <!-- Os inputs de TP aparecerão aqui -->
+        </div>
+    </div>
+
+    <script>
+        function gerarInputs() {
+            const input = document.getElementById('jsonInput').value;
+            const listContainer = document.getElementById('tpList');
+            listContainer.innerHTML = ""; // Limpa a lista atual
+
+            try {
+                const data = JSON.parse(input);
+
+                data.forEach((obj, index) => {
+                    const x = parseFloat(obj.x).toFixed(2);
+                    const y = parseFloat(obj.y).toFixed(2);
+                    const z = parseFloat(obj.z).toFixed(2);
+                    const comando = `/tp ${x} ${y} ${z}`;
+
+                    // Criar o elemento de clique
+                    const item = document.createElement('div');
+                    item.className = 'tp-item';
+                    item.innerText = comando;
+                    
+                    // Evento de clique para copiar
+                    item.onclick = function() {
+                        copiarParaClipboard(comando, item);
+                    };
+
+                    listContainer.appendChild(item);
+                });
+            } catch (e) {
+                alert("Erro: Certifique-se de que colou um JSON válido.");
+            }
+        }
+
+        function copiarParaClipboard(texto, elemento) {
+            navigator.clipboard.writeText(texto).then(() => {
+                // Feedback visual
+                const originalText = elemento.innerText;
+                elemento.classList.add('copied');
+                elemento.innerText = "COPIADO!";
+                
+                setTimeout(() => {
+                    elemento.classList.remove('copied');
+                    elemento.innerText = originalText;
+                }, 800);
+            });
+        }
+    </script>
+
+</body>
+</html>
